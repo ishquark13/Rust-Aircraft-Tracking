@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ADS-B Radar</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+body{
+margin:0;
+background:black;
+}
+
+#map{
+height:100vh;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script>
+
+const map=L.map('map').setView([39.7,-104.9],7);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+).addTo(map);
+
+let markers={}
+
+async function updateAircraft(){
+
+const res=await fetch('/aircraft');
+const aircraft=await res.json();
+
+aircraft.forEach(a=>{
+
+if(!markers[a.icao24]){
+
+markers[a.icao24]=L.marker([a.lat,a.lon]).addTo(map);
+
+}else{
+
+markers[a.icao24].setLatLng([a.lat,a.lon]);
+
+}
+
+});
+
+}
+
+setInterval(updateAircraft,1000);
+
+</script>
+
+</body>
+</html>
